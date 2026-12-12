@@ -1,0 +1,577 @@
+{
+  "entities": {
+    "User": {
+      "title": "User",
+      "description": "Registered marketplace user profile, legal consent metadata, and preferences.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "name": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "phone": { "type": "string", "minLength": 9, "maxLength": 20, "pattern": "^(\\+251|0)[79][0-9]{8}$" },
+        "emailVerified": { "type": "boolean" },
+        "status": { "type": "string", "enum": ["active", "suspended", "banned", "deletion_requested", "anonymized"] },
+        "language": { "type": "string", "enum": ["en", "am"] },
+        "notifyInApp": { "type": "boolean" },
+        "notifyEmail": { "type": "boolean" },
+        "notifyTelegram": { "type": "boolean" },
+        "referralCode": { "type": "string", "minLength": 4, "maxLength": 24, "pattern": "^[A-Z0-9_\\-]+$" },
+        "referredByUid": { "type": "string", "maxLength": 128 },
+        "internalNotes": { "type": "string", "maxLength": 1000 },
+        "acceptedTermsVersion": { "type": "integer" },
+        "acceptedPrivacyVersion": { "type": "integer" },
+        "acceptedLegalAt": { "type": "string", "format": "date-time" },
+        "tokensRevokedAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "name", "email", "phone", "emailVerified", "status", "language", "notifyInApp", "notifyEmail", "notifyTelegram", "referralCode", "createdAt", "updatedAt"]
+    },
+    "Role": {
+      "title": "Role",
+      "description": "RBAC role definition and allowed permission keys.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "enum": ["super_admin", "finance", "operations", "support", "viewer"] },
+        "name": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "description": { "type": "string", "maxLength": 300 },
+        "permissionKeys": { "type": "array" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "description", "permissionKeys", "updatedAt"]
+    },
+    "Permission": {
+      "title": "Permission",
+      "description": "Granular RBAC permission descriptor.",
+      "type": "object",
+      "properties": {
+        "key": { "type": "string", "minLength": 2, "maxLength": 80, "pattern": "^[a-z0-9_.:-]+$" },
+        "module": { "type": "string", "minLength": 2, "maxLength": 60 },
+        "description": { "type": "string", "maxLength": 250 }
+      },
+      "required": ["key", "module", "description"]
+    },
+    "AdminUser": {
+      "title": "AdminUser",
+      "description": "Authorized admin assignment with role and 2FA metadata.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "email": { "type": "string", "format": "email", "maxLength": 160 },
+        "roleId": { "type": "string", "enum": ["super_admin", "finance", "operations", "support", "viewer"] },
+        "isActive": { "type": "boolean" },
+        "totpEnabled": { "type": "boolean" },
+        "addedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "email", "roleId", "isActive", "totpEnabled", "addedByUid", "createdAt", "updatedAt"]
+    },
+    "Platform": {
+      "title": "Platform",
+      "description": "Supported social platform in the marketplace.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[a-z0-9\\-]+$" },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "nameAm": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "iconKey": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sortOrder": { "type": "integer" },
+        "isEnabled": { "type": "boolean" },
+        "isArchived": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "nameEn", "nameAm", "iconKey", "sortOrder", "isEnabled", "isArchived", "updatedAt"]
+    },
+    "Category": {
+      "title": "Category",
+      "description": "Legitimate service category.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "slug": { "type": "string", "minLength": 1, "maxLength": 40, "pattern": "^[a-z0-9_\\-]+$" },
+        "nameEn": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "nameAm": { "type": "string", "minLength": 1, "maxLength": 80 },
+        "descriptionEn": { "type": "string", "maxLength": 400 },
+        "descriptionAm": { "type": "string", "maxLength": 400 },
+        "iconKey": { "type": "string", "minLength": 1, "maxLength": 40 },
+        "sortOrder": { "type": "integer" },
+        "isEnabled": { "type": "boolean" },
+        "isArchived": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "slug", "nameEn", "nameAm", "iconKey", "sortOrder", "isEnabled", "isArchived", "updatedAt"]
+    },
+    "Service": {
+      "title": "Service",
+      "description": "Marketplace service offering priced in integer ETB cents.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "platformId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "categoryId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serviceType": { "type": "string", "enum": ["content_design", "video_editing", "ad_campaign_setup", "page_management", "community_bot_setup"] },
+        "nameEn": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "nameAm": { "type": "string", "minLength": 2, "maxLength": 120 },
+        "descriptionEn": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "descriptionAm": { "type": "string", "minLength": 5, "maxLength": 1500 },
+        "requirementsEn": { "type": "string", "minLength": 3, "maxLength": 1000 },
+        "requirementsAm": { "type": "string", "minLength": 3, "maxLength": 1000 },
+        "priceCents": { "type": "integer" },
+        "minQty": { "type": "integer" },
+        "maxQty": { "type": "integer" },
+        "deliveryTimeHours": { "type": "integer" },
+        "isEnabled": { "type": "boolean" },
+        "isArchived": { "type": "boolean" },
+        "sortOrder": { "type": "integer" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "platformId", "categoryId", "serviceType", "nameEn", "nameAm", "descriptionEn", "descriptionAm", "requirementsEn", "requirementsAm", "priceCents", "minQty", "maxQty", "deliveryTimeHours", "isEnabled", "isArchived", "sortOrder", "createdAt", "updatedAt"]
+    },
+    "Coupon": {
+      "title": "Coupon",
+      "description": "Promotional discount coupon code keyed by uppercase code.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "code": { "type": "string", "minLength": 3, "maxLength": 32, "pattern": "^[A-Z0-9_\\-]+$" },
+        "discountType": { "type": "string", "enum": ["percent", "fixed"] },
+        "discountValue": { "type": "integer" },
+        "minOrderCents": { "type": "integer" },
+        "maxUses": { "type": "integer" },
+        "usedCount": { "type": "integer" },
+        "isEnabled": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "code", "discountType", "discountValue", "minOrderCents", "maxUses", "usedCount", "isEnabled", "createdAt", "updatedAt"]
+    },
+    "Wallet": {
+      "title": "Wallet",
+      "description": "User wallet with integer ETB cents balance.",
+      "type": "object",
+      "properties": {
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "balanceCents": { "type": "integer" },
+        "frozen": { "type": "boolean" },
+        "freezeReason": { "type": "string", "maxLength": 300 },
+        "currency": { "type": "string", "enum": ["ETB"] },
+        "lastLedgerEntryId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["uid", "balanceCents", "frozen", "currency", "lastLedgerEntryId", "updatedAt"]
+    },
+    "LedgerEntry": {
+      "title": "LedgerEntry",
+      "description": "Immutable financial ledger record linked atomically to wallet mutations.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "type": { "type": "string", "enum": ["deposit_credit", "order_hold_debit", "order_refund_credit", "referral_credit", "admin_credit", "admin_debit", "reversal"] },
+        "amountCents": { "type": "integer" },
+        "balanceAfterCents": { "type": "integer" },
+        "referenceType": { "type": "string", "enum": ["deposit", "order", "referral_reward", "manual"] },
+        "referenceId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "idempotencyKey": { "type": "string", "minLength": 4, "maxLength": 128 },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "type", "amountCents", "balanceAfterCents", "referenceType", "referenceId", "reason", "idempotencyKey", "createdByUid", "createdAt"]
+    },
+    "Order": {
+      "title": "Order",
+      "description": "Service order retaining price and discount snapshot at purchase time.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "orderNumber": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serviceId": { "type": "string", "minLength": 1, "maxLength": 64, "pattern": "^[a-zA-Z0-9_\\-]+$" },
+        "serviceNameEn": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "serviceNameAm": { "type": "string", "minLength": 1, "maxLength": 120 },
+        "platformId": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "unitPriceCents": { "type": "integer" },
+        "quantity": { "type": "integer" },
+        "discountCents": { "type": "integer" },
+        "couponCode": { "type": "string", "maxLength": 32 },
+        "totalCents": { "type": "integer" },
+        "refundedCents": { "type": "integer" },
+        "targetUrlOrHandle": { "type": "string", "minLength": 2, "maxLength": 300 },
+        "briefNotes": { "type": "string", "minLength": 3, "maxLength": 2000 },
+        "status": { "type": "string", "enum": ["requested", "accepted", "in_progress", "completed", "rejected", "cancelled", "refunded"] },
+        "assignedAdminUid": { "type": "string", "maxLength": 128 },
+        "deliveryLinks": { "type": "array" },
+        "deliveryNotes": { "type": "string", "maxLength": 1500 },
+        "adminNotes": { "type": "string", "maxLength": 1500 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderNumber", "uid", "serviceId", "serviceNameEn", "serviceNameAm", "platformId", "unitPriceCents", "quantity", "totalCents", "refundedCents", "targetUrlOrHandle", "briefNotes", "status", "deliveryLinks", "createdAt", "updatedAt"]
+    },
+    "OrderEvent": {
+      "title": "OrderEvent",
+      "description": "Timeline event for order status transitions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "orderId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "fromStatus": { "type": "string", "maxLength": 32 },
+        "toStatus": { "type": "string", "enum": ["requested", "accepted", "in_progress", "completed", "rejected", "cancelled", "refunded"] },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "note": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "orderId", "uid", "fromStatus", "toStatus", "actorUid", "note", "createdAt"]
+    },
+    "Deposit": {
+      "title": "Deposit",
+      "description": "Manual Telebirr or CBE deposit request awaiting finance admin verification.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "method": { "type": "string", "enum": ["telebirr", "cbe"] },
+        "amountCents": { "type": "integer" },
+        "reference": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "receiptUrl": { "type": "string", "maxLength": 500 },
+        "status": { "type": "string", "enum": ["pending", "approved", "rejected"] },
+        "verificationMode": { "type": "string", "enum": ["manual"] },
+        "reviewedByUid": { "type": "string", "maxLength": 128 },
+        "rejectionReason": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "reviewedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "method", "amountCents", "reference", "status", "verificationMode", "createdAt"]
+    },
+    "DepositUniqueness": {
+      "title": "DepositUniqueness",
+      "description": "Unique lock document keyed by method_reference to prevent duplicate payment references.",
+      "type": "object",
+      "properties": {
+        "depositId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "method": { "type": "string", "enum": ["telebirr", "cbe"] },
+        "reference": { "type": "string", "minLength": 4, "maxLength": 64 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["depositId", "uid", "method", "reference", "createdAt"]
+    },
+    "PaymentEvent": {
+      "title": "PaymentEvent",
+      "description": "Audit trail of payment verification and deposit lifecycle events.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "depositId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "method": { "type": "string", "enum": ["telebirr", "cbe"] },
+        "eventType": { "type": "string", "enum": ["submitted", "approved", "rejected", "duplicate_blocked"] },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "summary": { "type": "string", "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "depositId", "method", "eventType", "actorUid", "summary", "createdAt"]
+    },
+    "Referral": {
+      "title": "Referral",
+      "description": "Referral link record between referrer and referred user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referrerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referredUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referredName": { "type": "string", "maxLength": 100 },
+        "codeUsed": { "type": "string", "minLength": 4, "maxLength": 24 },
+        "status": { "type": "string", "enum": ["pending", "qualified", "rejected"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "referrerUid", "referredUid", "codeUsed", "status", "createdAt"]
+    },
+    "ReferralReward": {
+      "title": "ReferralReward",
+      "description": "Referral reward payout pending or approved by finance.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referralId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "referrerUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "rewardCents": { "type": "integer" },
+        "status": { "type": "string", "enum": ["pending", "approved", "reversed"] },
+        "reviewedByUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "referralId", "referrerUid", "rewardCents", "status", "createdAt"]
+    },
+    "Notification": {
+      "title": "Notification",
+      "description": "Bilingual in-app notification for a specific user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "type": { "type": "string", "enum": ["order", "deposit", "wallet", "referral", "support", "announcement"] },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "titleAm": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "bodyEn": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "bodyAm": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "isRead": { "type": "boolean" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "type", "titleEn", "titleAm", "bodyEn", "bodyAm", "isRead", "createdAt"]
+    },
+    "NotificationTemplate": {
+      "title": "NotificationTemplate",
+      "description": "Reusable bilingual notification template.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "name": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "type": { "type": "string", "enum": ["order", "deposit", "wallet", "referral", "support", "announcement"] },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "titleAm": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "bodyEn": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "bodyAm": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "name", "type", "titleEn", "titleAm", "bodyEn", "bodyAm", "updatedAt"]
+    },
+    "ScheduledNotification": {
+      "title": "ScheduledNotification",
+      "description": "Scheduled notification batch targeting all, group, or single user.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "audience": { "type": "string", "enum": ["all", "active", "with_orders", "single"] },
+        "targetUid": { "type": "string", "maxLength": 128 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "titleAm": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "bodyEn": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "bodyAm": { "type": "string", "minLength": 1, "maxLength": 500 },
+        "status": { "type": "string", "enum": ["scheduled", "sent", "cancelled"] },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "scheduledAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "audience", "titleEn", "titleAm", "bodyEn", "bodyAm", "status", "createdByUid", "scheduledAt", "createdAt"]
+    },
+    "Announcement": {
+      "title": "Announcement",
+      "description": "Platform-wide bilingual announcement and banner.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "titleEn": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "titleAm": { "type": "string", "minLength": 1, "maxLength": 140 },
+        "bodyEn": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "bodyAm": { "type": "string", "minLength": 1, "maxLength": 1200 },
+        "targetAudience": { "type": "string", "enum": ["all", "active_users"] },
+        "isPublished": { "type": "boolean" },
+        "createdByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "titleEn", "titleAm", "bodyEn", "bodyAm", "targetAudience", "isPublished", "createdByUid", "createdAt"]
+    },
+    "Ticket": {
+      "title": "Ticket",
+      "description": "Customer support ticket.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ticketNumber": { "type": "string", "minLength": 4, "maxLength": 32 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "category": { "type": "string", "enum": ["payment", "order", "account", "bug", "abuse_report", "other"] },
+        "subject": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "status": { "type": "string", "enum": ["open", "in_progress", "waiting_user", "closed"] },
+        "assignedAdminUid": { "type": "string", "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ticketNumber", "uid", "category", "subject", "status", "createdAt", "updatedAt"]
+    },
+    "TicketMessage": {
+      "title": "TicketMessage",
+      "description": "Message inside a support ticket thread.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "ticketId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "senderType": { "type": "string", "enum": ["user", "admin"] },
+        "body": { "type": "string", "minLength": 1, "maxLength": 2000 },
+        "attachmentUrl": { "type": "string", "maxLength": 500 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "ticketId", "uid", "senderUid", "senderType", "body", "createdAt"]
+    },
+    "QuickReply": {
+      "title": "QuickReply",
+      "description": "Support canned reply template.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "title": { "type": "string", "minLength": 1, "maxLength": 100 },
+        "bodyEn": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "bodyAm": { "type": "string", "minLength": 1, "maxLength": 1500 },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "title", "bodyEn", "bodyAm", "updatedAt"]
+    },
+    "Report": {
+      "title": "Report",
+      "description": "User-submitted problem or abuse report.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "reporterUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["order", "service", "payment", "other"] },
+        "targetId": { "type": "string", "maxLength": 128 },
+        "reason": { "type": "string", "minLength": 5, "maxLength": 1000 },
+        "status": { "type": "string", "enum": ["open", "reviewed", "resolved"] },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "reporterUid", "targetType", "reason", "status", "createdAt"]
+    },
+    "Setting": {
+      "title": "Setting",
+      "description": "Platform configuration, branding, limits, payment accounts, and bilingual legal pages.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "enum": ["public", "payments", "referrals", "legal"] },
+        "brandName": { "type": "string", "maxLength": 80 },
+        "maintenanceMode": { "type": "boolean" },
+        "updatedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "updatedAt"]
+    },
+    "ContentVersion": {
+      "title": "ContentVersion",
+      "description": "Immutable snapshot history of legal & informational content updates.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "pageKey": { "type": "string", "minLength": 1, "maxLength": 64 },
+        "versionNumber": { "type": "integer" },
+        "summary": { "type": "string", "maxLength": 300 },
+        "snapshotJson": { "type": "string", "maxLength": 60000 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "pageKey", "versionNumber", "summary", "snapshotJson", "actorUid", "createdAt"]
+    },
+    "LegalAcceptance": {
+      "title": "LegalAcceptance",
+      "description": "Immutable compliance proof of user accepting specific Terms and Privacy versions.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "termsVersion": { "type": "integer" },
+        "privacyVersion": { "type": "integer" },
+        "source": { "type": "string", "enum": ["register", "reconsent"] },
+        "acceptedAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "termsVersion", "privacyVersion", "source", "acceptedAt"]
+    },
+    "LoginEvent": {
+      "title": "LoginEvent",
+      "description": "Immutable sign-in security log.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "method": { "type": "string", "enum": ["password", "google"] },
+        "success": { "type": "boolean" },
+        "userAgent": { "type": "string", "maxLength": 300 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "email", "method", "success", "userAgent", "createdAt"]
+    },
+    "UserSession": {
+      "title": "UserSession",
+      "description": "Active or revoked client session record.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "uid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "email": { "type": "string", "maxLength": 160 },
+        "deviceLabel": { "type": "string", "maxLength": 160 },
+        "isActive": { "type": "boolean" },
+        "lastSeenAt": { "type": "string", "format": "date-time" },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "uid", "email", "deviceLabel", "isActive", "lastSeenAt", "createdAt"]
+    },
+    "BlockedTarget": {
+      "title": "BlockedTarget",
+      "description": "Security blocklist entry for abusive emails, phones, or UIDs.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "targetType": { "type": "string", "enum": ["email", "uid", "phone"] },
+        "value": { "type": "string", "minLength": 3, "maxLength": 160 },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "blockedByUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "targetType", "value", "reason", "blockedByUid", "createdAt"]
+    },
+    "AuditLog": {
+      "title": "AuditLog",
+      "description": "Immutable admin action audit trail.",
+      "type": "object",
+      "properties": {
+        "id": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorUid": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "actorRole": { "type": "string", "enum": ["super_admin", "finance", "operations", "support", "viewer"] },
+        "action": { "type": "string", "minLength": 2, "maxLength": 100 },
+        "targetCollection": { "type": "string", "minLength": 2, "maxLength": 64 },
+        "targetId": { "type": "string", "minLength": 1, "maxLength": 128 },
+        "oldValue": { "type": "string", "maxLength": 2000 },
+        "newValue": { "type": "string", "maxLength": 2000 },
+        "reason": { "type": "string", "minLength": 2, "maxLength": 400 },
+        "createdAt": { "type": "string", "format": "date-time" }
+      },
+      "required": ["id", "actorUid", "actorRole", "action", "targetCollection", "targetId", "reason", "createdAt"]
+    }
+  },
+  "firestore": {
+    "/users/{uid}": { "schema": { "$ref": "#/entities/User" }, "description": "User profiles" },
+    "/roles/{roleId}": { "schema": { "$ref": "#/entities/Role" }, "description": "RBAC role definitions" },
+    "/permissions/{permKey}": { "schema": { "$ref": "#/entities/Permission" }, "description": "Permission catalog" },
+    "/admin_users/{uid}": { "schema": { "$ref": "#/entities/AdminUser" }, "description": "Admin role assignments" },
+    "/platforms/{platformId}": { "schema": { "$ref": "#/entities/Platform" }, "description": "Social media platforms" },
+    "/categories/{categoryId}": { "schema": { "$ref": "#/entities/Category" }, "description": "Service categories" },
+    "/services/{serviceId}": { "schema": { "$ref": "#/entities/Service" }, "description": "Legitimate service catalog" },
+    "/coupons/{couponCode}": { "schema": { "$ref": "#/entities/Coupon" }, "description": "Promo coupon codes" },
+    "/wallets/{uid}": { "schema": { "$ref": "#/entities/Wallet" }, "description": "User ETB cent wallets" },
+    "/ledger_entries/{entryId}": { "schema": { "$ref": "#/entities/LedgerEntry" }, "description": "Immutable financial ledger" },
+    "/orders/{orderId}": { "schema": { "$ref": "#/entities/Order" }, "description": "Service orders" },
+    "/order_events/{eventId}": { "schema": { "$ref": "#/entities/OrderEvent" }, "description": "Order timeline events" },
+    "/deposits/{depositId}": { "schema": { "$ref": "#/entities/Deposit" }, "description": "Manual Telebirr/CBE deposits" },
+    "/deposit_uniqueness/{refKey}": { "schema": { "$ref": "#/entities/DepositUniqueness" }, "description": "Unique method+reference guard" },
+    "/payment_events/{eventId}": { "schema": { "$ref": "#/entities/PaymentEvent" }, "description": "Deposit/payment audit events" },
+    "/referrals/{referralId}": { "schema": { "$ref": "#/entities/Referral" }, "description": "Referral relationships" },
+    "/referral_rewards/{rewardId}": { "schema": { "$ref": "#/entities/ReferralReward" }, "description": "Referral reward payouts" },
+    "/notifications/{notificationId}": { "schema": { "$ref": "#/entities/Notification" }, "description": "User notifications" },
+    "/notification_templates/{tplId}": { "schema": { "$ref": "#/entities/NotificationTemplate" }, "description": "Notification templates" },
+    "/scheduled_notifications/{schedId}": { "schema": { "$ref": "#/entities/ScheduledNotification" }, "description": "Scheduled notifications" },
+    "/announcements/{announcementId}": { "schema": { "$ref": "#/entities/Announcement" }, "description": "Admin announcements" },
+    "/tickets/{ticketId}": { "schema": { "$ref": "#/entities/Ticket" }, "description": "Support tickets" },
+    "/ticket_messages/{messageId}": { "schema": { "$ref": "#/entities/TicketMessage" }, "description": "Support ticket messages" },
+    "/quick_replies/{replyId}": { "schema": { "$ref": "#/entities/QuickReply" }, "description": "Support quick replies" },
+    "/reports/{reportId}": { "schema": { "$ref": "#/entities/Report" }, "description": "User problem reports" },
+    "/settings/{docId}": { "schema": { "$ref": "#/entities/Setting" }, "description": "Platform settings, branding & legal pages" },
+    "/content_versions/{verId}": { "schema": { "$ref": "#/entities/ContentVersion" }, "description": "Immutable legal/content version snapshots" },
+    "/legal_acceptances/{accId}": { "schema": { "$ref": "#/entities/LegalAcceptance" }, "description": "Immutable user legal acceptance records" },
+    "/login_events/{evId}": { "schema": { "$ref": "#/entities/LoginEvent" }, "description": "Immutable login audit trail" },
+    "/user_sessions/{sessId}": { "schema": { "$ref": "#/entities/UserSession" }, "description": "Active user sessions" },
+    "/blocked_targets/{blkId}": { "schema": { "$ref": "#/entities/BlockedTarget" }, "description": "Blocked emails, phones, UIDs" },
+    "/audit_logs/{logId}": { "schema": { "$ref": "#/entities/AuditLog" }, "description": "Immutable admin audit log" }
+  }
+}

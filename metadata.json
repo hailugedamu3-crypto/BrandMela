@@ -1,0 +1,6 @@
+{
+  "name": "BOOSTORA",
+  "description": "Mobile-first Ethiopian marketplace for legitimate social media creative, advertising, and community management services.",
+  "requestFramePermissions": [],
+  "majorCapabilities": ["MAJOR_CAPABILITY_SERVER_SIDE_GEMINI_API"]
+}
